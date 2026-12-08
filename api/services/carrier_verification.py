@@ -22,8 +22,11 @@ def fetch_carrier_by_mc(mc_number: str) -> dict:
         return {
             "content": [
                 {
-                    "legalName": "Demo Carrier LLC",
-                    "operatingStatus": "ACTIVE"
+                    "carrier": {
+                        "legalName": "Demo Carrier LLC",
+                        "statusCode": "A",
+                        "allowedToOperate": "Y"
+                    }
                 }
             ]
         }
@@ -41,9 +44,17 @@ def verify_carrier_service(
     payload: VerifyCarrierRequest
 ) -> VerifyCarrierResponse:
     data = fetch_carrier_by_mc(payload.mc_number)
-    content = data.get("content", [])
+    content = data.get("content") or []
 
-    carrier = content[0].get("carrier", {})
+    if not content:
+        return VerifyCarrierResponse(
+            eligible=False,
+            carrier_name=None,
+            operating_status=None,
+            reason="Carrier not found"
+        )
+
+    carrier = content[0].get("carrier") or {}
 
     carrier_name = carrier.get("legalName")
     status_code = carrier.get("statusCode")
