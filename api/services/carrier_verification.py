@@ -19,6 +19,8 @@ def fetch_carrier_by_mc(mc_number: str) -> dict:
     response = requests.get(url, params=params, timeout=5)
 
     if response.status_code == 404:
+        # Demo fallback: mirror the real FMCSA response shape so the
+        # unknown MC is treated as an active, authorized carrier.
         return {
             "content": [
                 {
