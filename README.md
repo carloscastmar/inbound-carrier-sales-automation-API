@@ -101,6 +101,44 @@ This endpoint acts as a lightweight reporting mechanism independent of platform-
 
 ---
 
+## MCP Server (for AI agents)
+
+The API also exposes its core operations as **MCP (Model Context Protocol) tools**, so an AI agent can call them directly without a custom HTTP integration.
+
+**Endpoint:** `/mcp` (Streamable HTTP transport, stateless)
+
+| Tool | What it does | REST equivalent |
+|------|--------------|-----------------|
+| `carrier_verification` | Checks a carrier's eligibility by MC number (FMCSA) | `POST /verify-carrier` |
+| `load_search` | Finds the best matching load by lane, pickup date and equipment | `POST /loads/search` |
+| `call_record` | Records the outcome of a finished call | `POST /calls/record` |
+
+The tools call the same service layer as the REST endpoints, so results are identical.
+
+**Authentication:** the same API key, sent either as `X-API-Key: <key>` or `Authorization: Bearer <key>` (for MCP clients that only support bearer tokens).
+
+Example client configuration:
+
+```json
+{
+  "mcpServers": {
+    "broker-client": {
+      "type": "http",
+      "url": "https://inbound-carrier-sales-automation-api.onrender.com/mcp",
+      "headers": { "X-API-Key": "<your-api-key>" }
+    }
+  }
+}
+```
+
+To try it locally, run the API and point the MCP Inspector at `http://localhost:8000/mcp`:
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+---
+
 ## Data Model
 
 For demo purposes, data is stored using static JSON files:

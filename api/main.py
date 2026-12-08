@@ -11,6 +11,16 @@ from api.services.call_record import record_call
 from api.models import MetricsSummaryResponse
 from api.services.metrics import get_metrics_summary
 from scalar_fastapi import add_scalar_reference
+from contextlib import asynccontextmanager
+from api.mcp_server import mcp, create_mcp_app
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # The MCP Streamable HTTP transport needs its session manager running.
+    async with mcp.session_manager.run():
+        yield
+
 
 app = FastAPI(
     title="Broker Client API",
@@ -20,7 +30,11 @@ app = FastAPI(
 
     The service supports carrier verification, load matching, negotiation setup,
     call recording, and operational metrics aggregation for inbound sales teams.
+
+    The same operations are available to AI agents as MCP tools at `/mcp`
+    (Streamable HTTP transport).
     """,
+    lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
@@ -118,3 +132,8 @@ add_scalar_reference(
     title="My FastAPI App Docs",
 )
 app.router.dependencies = _app_dependencies
+
+# MCP server for AI agents, served at /mcp. Mounted last so the REST routes above
+# take precedence; it enforces the API key itself, as app-level dependencies
+# don't apply to mounted apps.
+app.mount("/", create_mcp_app())
